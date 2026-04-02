@@ -196,7 +196,7 @@ const Login: React.FC = () => {
     if (loginUser.fulfilled.match(result)) {
       navigate(from, { replace: true });
     } else {
-      setApiError(result.payload || "Login failed");
+      setApiError((result.payload as string) || "Login failed");
     }
   };
 

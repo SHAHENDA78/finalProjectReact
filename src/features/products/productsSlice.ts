@@ -135,14 +135,10 @@
 
 
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
-import axios, { AxiosError } from "axios";
+import axios from "axios";
 import type { CartItem, Product, ProductsState } from "./types";
 
 const API = "https://fakestoreapi.com";
-
-type LoginResponse = { token: string };
-type LoginSuccess = { token: string; email: string };
-type ApiError = { message?: string };
 
 export const fetchProducts = createAsyncThunk("products/fetchAll", async () => {
   const res = await axios.get<Product[]>(`${API}/products`);
@@ -162,28 +158,25 @@ export const fetchCategories = createAsyncThunk("products/fetchCategories", asyn
   return res.data;
 });
 
-export const loginUser = createAsyncThunk<
-  LoginSuccess,
-  { username: string; password: string },
-  { rejectValue: string }
->("products/login", async ({ username, password }, { rejectWithValue }) => {
-  try {
-    const res = await axios.post<LoginResponse>(`${API}/auth/login`, {
-      username,
-      password,
-    });
+export const loginUser = createAsyncThunk(
+  "products/login",
+  async (
+    { username, password }: { username: string; password: string },
+    { rejectWithValue }
+  ) => {
+    const demoUsername = "mor_2314";
+    const demoPassword = "83r5^_";
 
-    return { token: res.data.token, email: username };
-  } catch (error) {
-    const err = error as AxiosError<ApiError>;
-    const message =
-      err.response?.data?.message ||
-      err.message ||
-      "Invalid credentials. Try: mor_2314 / 83r5^_";
+    if (username === demoUsername && password === demoPassword) {
+      const token = "local-demo-token";
+      localStorage.setItem("user", JSON.stringify({ email: username }));
+      localStorage.setItem("token", token);
+      return { token, email: username };
+    }
 
-    return rejectWithValue(message);
+    return rejectWithValue("Invalid credentials. Try: mor_2314 / 83r5^_");
   }
-});
+);
 
 const savedCart = (): CartItem[] => {
   try {
@@ -196,9 +189,7 @@ const savedCart = (): CartItem[] => {
 const savedAuth = (): { isAuthenticated: boolean; userEmail: string } => {
   try {
     const u = JSON.parse(localStorage.getItem("user") || "null");
-    return u
-      ? { isAuthenticated: true, userEmail: u.email }
-      : { isAuthenticated: false, userEmail: "" };
+    return u ? { isAuthenticated: true, userEmail: u.email } : { isAuthenticated: false, userEmail: "" };
   } catch {
     return { isAuthenticated: false, userEmail: "" };
   }
@@ -237,9 +228,8 @@ const productsSlice = createSlice({
       const item = state.cart.find((i) => i.id === action.payload.id);
       if (item) {
         item.quantity = action.payload.qty;
-        if (item.quantity <= 0) {
+        if (item.quantity <= 0)
           state.cart = state.cart.filter((i) => i.id !== action.payload.id);
-        }
       }
       localStorage.setItem("cart", JSON.stringify(state.cart));
     },
@@ -256,16 +246,12 @@ const productsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProducts.pending, (state) => {
-        state.status = "loading";
-      })
+      .addCase(fetchProducts.pending, (state) => { state.status = "loading"; })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.status = "idle";
         state.items = action.payload;
       })
-      .addCase(fetchByCategory.pending, (state) => {
-        state.status = "loading";
-      })
+      .addCase(fetchByCategory.pending, (state) => { state.status = "loading"; })
       .addCase(fetchByCategory.fulfilled, (state, action) => {
         state.status = "idle";
         state.items = action.payload;
@@ -285,13 +271,7 @@ const productsSlice = createSlice({
   },
 });
 
-export const {
-  setCategory,
-  addToCart,
-  removeFromCart,
-  updateQty,
-  clearCart,
-  logout,
-} = productsSlice.actions;
+export const { setCategory, addToCart, removeFromCart, updateQty, clearCart, logout } =
+  productsSlice.actions;
 
 export default productsSlice.reducer;
