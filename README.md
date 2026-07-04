@@ -4,7 +4,7 @@ A modern and responsive e-commerce web application built with React, TypeScript,
 
 ## Live Demo
 
-https://final-project-react-pi.vercel.app/
+https://luxeshop-react.vercel.app
 
 ## Features
 
